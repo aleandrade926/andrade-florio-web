@@ -25,25 +25,44 @@ const YoutubeIcon = ({ size = 18, color = 'currentColor' }) => (
   </svg>
 );
 
-const LIVE_CONFIG = {
-  brandName: 'DIREITO DO PATRIMÔNIO',
-  dateLabel: 'Quinta-feira, 03/12, às 20h (horário de Brasília)',
-  shortScheduleLabel: 'Quinta-feira, 03/12, às 20h',
-  locationLabel: 'Ao vivo no YouTube',
-  youtubeChannelUrl: 'https://www.youtube.com/channel/UC2ZGH-ffEY8isd5uB7I5FLA',
-  whatsappNumber: '5511978671067',
-  storageKey: 'dp_live_inscricao_2026_12_03',
-  calendarUrl:
+function getNextThursdayCalendarUrl() {
+  const now = new Date();
+  const brtNow = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+  const day = brtNow.getUTCDay();
+  const hour = brtNow.getUTCHours();
+  let daysUntilThu = (4 - day + 7) % 7;
+  if (daysUntilThu === 0 && hour >= 20) {
+    daysUntilThu = 7;
+  }
+  const thuBrt = new Date(
+    Date.UTC(brtNow.getUTCFullYear(), brtNow.getUTCMonth(), brtNow.getUTCDate() + daysUntilThu, 20, 0, 0)
+  );
+  const startUtc = new Date(thuBrt.getTime() + 3 * 60 * 60 * 1000);
+  const endUtc = new Date(startUtc.getTime() + 60 * 60 * 1000);
+  const fmt = (d) =>
+    `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}T${String(d.getUTCHours()).padStart(2, '0')}0000Z`;
+  return (
     'https://calendar.google.com/calendar/render?action=TEMPLATE' +
     '&text=' +
     encodeURIComponent('Live Gratuita — Direito do Patrimônio') +
-    '&dates=20261203T230000Z/20261204T000000Z' +
+    `&dates=${fmt(startUtc)}/${fmt(endUtc)}` +
     '&details=' +
     encodeURIComponent(
       'Aula direta sobre blindagem patrimonial e eficiência tributária dentro da lei. Canal: https://www.youtube.com/channel/UC2ZGH-ffEY8isd5uB7I5FLA'
     ) +
     '&location=' +
-    encodeURIComponent('Ao vivo no YouTube — Direito do Patrimônio'),
+    encodeURIComponent('Ao vivo no YouTube — Direito do Patrimônio')
+  );
+}
+
+const LIVE_CONFIG = {
+  brandName: 'DIREITO DO PATRIMÔNIO',
+  dateLabel: 'Quinta-feira, às 20h (horário de Brasília)',
+  shortScheduleLabel: 'Quinta-feira, às 20h',
+  locationLabel: 'Ao vivo no YouTube',
+  youtubeChannelUrl: 'https://www.youtube.com/channel/UC2ZGH-ffEY8isd5uB7I5FLA',
+  whatsappNumber: '5511978671067',
+  storageKey: 'dp_live_inscricao_evergreen',
 };
 
 const LEARNING_TOPICS = [
@@ -844,7 +863,7 @@ export default function LivePatrimonio() {
                     </a>
 
                     <a
-                      href={LIVE_CONFIG.calendarUrl}
+                      href={getNextThursdayCalendarUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="dp-btn-secondary"
