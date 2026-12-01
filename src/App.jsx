@@ -22,6 +22,7 @@ import KitContratos from './pages/KitContratos';
 import AcervoContratos from './pages/AcervoContratos';
 import GeradorContratos from './pages/GeradorContratos';
 import Despejo from './pages/Despejo';
+import LivePatrimonio from './pages/LivePatrimonio';
 
 // Componente para rastrear mudanças de página no Google Ads (SPA)
 function PageViewTracker() {
@@ -88,6 +89,7 @@ function App() {
         <Route path="/espejo" element={<Despejo />} />
         <Route path="/acao-de-despejo" element={<Despejo />} />
         <Route path="/defesa-despejo" element={<Despejo />} />
+        <Route path="/live" element={<LivePatrimonio />} />
       </Routes>
 
       {showLgpdBanner && (
