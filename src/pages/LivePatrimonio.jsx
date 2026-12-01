@@ -702,7 +702,7 @@ export default function LivePatrimonio() {
               </div>
 
               <h1 className="dp-h1">
-                Proteja seu patrimônio e entenda como pagar apenas os impostos que a lei permite
+                Proteja seu patrimônio e entenda como pagar o mínimo de impostos que a lei permite
               </h1>
 
               <p className="dp-subheadline">
