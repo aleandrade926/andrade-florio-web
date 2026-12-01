@@ -65,14 +65,20 @@ export default async function handler(req, res) {
 
     console.log('[LIVE_LEAD]', JSON.stringify(payload));
 
+    let savedToWebhook = false;
     const webhookUrl = String(process.env.LIVE_WEBHOOK_URL || '').trim();
     if (webhookUrl) {
       try {
-        await fetch(webhookUrl, {
+        const whResp = await fetch(webhookUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (whResp.ok) {
+          savedToWebhook = true;
+        } else {
+          console.warn('[LIVE_LEAD_WEBHOOK_HTTP_ERR]', whResp.status, await whResp.text());
+        }
       } catch (webhookErr) {
         console.warn('[LIVE_LEAD_WEBHOOK_WARN]', webhookErr?.message || webhookErr);
       }
@@ -107,7 +113,7 @@ export default async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({ ok: true, leadId, timestamp, savedToSupabase });
+    return res.status(200).json({ ok: true, leadId, timestamp, savedToSupabase, savedToWebhook });
   } catch (err) {
     console.error('[LIVE_LEAD_ERROR]', err);
     return res.status(500).json({ ok: false, error: 'Não foi possível concluir sua inscrição agora. Tente novamente.' });
