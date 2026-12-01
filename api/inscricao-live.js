@@ -1,3 +1,15 @@
+function supabaseAdminHeaders(serviceKey) {
+  const headers = {
+    'Content-Type': 'application/json',
+    apikey: serviceKey,
+    Prefer: 'return=minimal',
+  };
+  if (!serviceKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Credentials', true);
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -53,9 +65,10 @@ export default async function handler(req, res) {
 
     console.log('[LIVE_LEAD]', JSON.stringify(payload));
 
-    if (process.env.LIVE_WEBHOOK_URL) {
+    const webhookUrl = String(process.env.LIVE_WEBHOOK_URL || '').trim();
+    if (webhookUrl) {
       try {
-        await fetch(process.env.LIVE_WEBHOOK_URL, {
+        await fetch(webhookUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -65,16 +78,15 @@ export default async function handler(req, res) {
       }
     }
 
-    if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    let savedToSupabase = false;
+    const supaUrl = String(process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
+    const supaKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+    if (supaUrl && supaKey) {
       try {
-        await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/leads_live`, {
+        const supaResp = await fetch(`${supaUrl}/rest/v1/leads_live`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-            Prefer: 'return=minimal',
-          },
+          headers: supabaseAdminHeaders(supaKey),
           body: JSON.stringify({
             lead_id: leadId,
             nome,
@@ -85,12 +97,17 @@ export default async function handler(req, res) {
             created_at: timestamp,
           }),
         });
+        if (supaResp.ok) {
+          savedToSupabase = true;
+        } else {
+          console.warn('[LIVE_LEAD_SUPABASE_HTTP_ERR]', supaResp.status, await supaResp.text());
+        }
       } catch (supaErr) {
         console.warn('[LIVE_LEAD_SUPABASE_WARN]', supaErr?.message || supaErr);
       }
     }
 
-    return res.status(200).json({ ok: true, leadId, timestamp });
+    return res.status(200).json({ ok: true, leadId, timestamp, savedToSupabase });
   } catch (err) {
     console.error('[LIVE_LEAD_ERROR]', err);
     return res.status(500).json({ ok: false, error: 'Não foi possível concluir sua inscrição agora. Tente novamente.' });
