@@ -717,7 +717,7 @@ export default function LivePatrimonio() {
             <div>
               <div className="dp-eyebrow">
                 <Clock size={14} />
-                <span>Transmissão Gratuita • Quinta-feira</span>
+                <span>Reforma Tributária • Regularização de Imóveis • CIB</span>
               </div>
 
               <h1 className="dp-h1">
@@ -725,7 +725,8 @@ export default function LivePatrimonio() {
               </h1>
 
               <p className="dp-subheadline">
-                Participe gratuitamente da live desta quinta-feira e descubra quais pontos avaliar para organizar seu
+                Participe gratuitamente da live desta quinta-feira e descubra o que avaliar diante da Reforma
+                Tributária, da regularização de imóveis e do CIB (&quot;CPF dos Imóveis&quot;) para organizar seu
                 patrimônio e sua estrutura tributária com mais clareza.
               </p>
 
